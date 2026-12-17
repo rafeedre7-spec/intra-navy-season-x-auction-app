@@ -76,6 +76,21 @@ function that runs in one transaction and locks the auction-state row. Purse che
 (`price ≤ budget_remaining`) are enforced in the database, so two auctioneer devices cannot
 corrupt the purses. `budget_remaining` is a generated column (`purse − budget_spent`).
 
+### Squad rules and captains' max bid
+- Every team must finish with **12–14 players**, and every sale must be at least the **minimum bid of 500**.
+- Each captain's **maximum bid** is recalculated live after every sale and round:
+  **max bid = remaining purse − 500 × (players still needed to reach 12 after this purchase)**.
+  For example, an empty squad with 100,000 can bid at most 100,000 − 500 × 11 = **94,500**.
+  A team that already has 14 players cannot bid.
+- Where it appears:
+  - the **Captains' Max Bid** board on the public dashboard
+  - the team cards
+  - the stage-mode teams bar
+  - the auctioneer's team selector (teams over their max bid are disabled)
+  - the Excel export
+- The database enforces the rule too: `sell_player` and `edit_sale` call `team_max_bid()`.
+- To change the rules, run `update auction_state set min_squad = 12, max_squad = 14, min_bid = 500;`.
+
 ### Bid ladder
 `500 → 1,000` (+100) · `→ 2,000` (+200) · `→ 5,000` (+500) · `→ 10,000` (+1,000) ·
 `→ 20,000` (+2,000) · `→ 50,000` (+5,000) · `→ 100,000` (+10,000).
@@ -108,6 +123,12 @@ corrupt the purses. `budget_remaining` is a generated column (`purse − budget_
 4. Copy these from **Project Settings → API**: the Project URL, the `anon` key, and the `service_role` key.
 
 > To change the starting purse later, run `update teams set purse = 120000;` (each team can have its own value).
+
+> **Upgrading an existing project?** Run the whole of `supabase/schema.sql` again in the SQL Editor.
+> It adds the squad-rule columns and the max-bid function without touching your data.
+
+> **"Invalid path specified in request URL"?** `NEXT_PUBLIC_SUPABASE_URL` should be the bare Project URL
+> (`https://<ref>.supabase.co`). The app now strips extra paths such as `/rest/v1`, but setting it correctly is cleaner.
 
 ### 2. GitHub
 Push this folder to a new GitHub repository. `.env*` files are git-ignored, except `.env.example`.

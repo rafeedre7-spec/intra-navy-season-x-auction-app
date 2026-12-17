@@ -40,7 +40,7 @@ export function SettingsPanel({ data, stats, notify }: { data: AuctionData; stat
         <button
           className="btn btn-primary"
           disabled={data.players.length === 0}
-          onClick={() => exportResults(data.teams, data.players, stats.round)}
+          onClick={() => exportResults(data.teams, data.players, stats.round, stats.rules)}
         >
           <FileDown size={16} /> Export results (.xlsx)
         </button>

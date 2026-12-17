@@ -3,6 +3,7 @@
 import * as XLSX from "xlsx";
 import type { Player, Team } from "./types";
 import { PLAYER_COLUMNS } from "./validate";
+import { DEFAULT_RULES, teamLimit, type SquadRules } from "./rules";
 
 /** Downloads a template .xlsx with the exact headers and a few example rows. */
 export function downloadTemplate() {
@@ -75,7 +76,7 @@ export async function parsePlayersFile(file: File): Promise<RawRow[]> {
 }
 
 /** Exports final results: Summary, Team Squads, Sold Players, Unsold Players. */
-export function exportResults(teams: Team[], players: Player[], round: number) {
+export function exportResults(teams: Team[], players: Player[], round: number, rules: SquadRules = DEFAULT_RULES) {
   const teamName = new Map(teams.map((t) => [t.id, t.name]));
   const sold = players.filter((p) => p.status === "sold");
   const wb = XLSX.utils.book_new();
@@ -90,22 +91,27 @@ export function exportResults(teams: Team[], players: Player[], round: number) {
     ["Still in pool", players.filter((p) => p.status === "available" || p.status === "drawn").length],
     ["Total spent", sold.reduce((s, p) => s + (p.sold_price ?? 0), 0)],
     [],
-    ["Team", "Purse", "Spent", "Remaining", "Players", "% Spent", "Most expensive"],
+    [`Squad rules: ${rules.minSquad}–${rules.maxSquad} players, minimum bid ${rules.minBid}`],
+    [],
+    ["Team", "Purse", "Spent", "Remaining", "Players", "Still needed", "Max bid now", "% Spent", "Most expensive"],
     ...teams.map((t) => {
       const squad = sold.filter((p) => p.team_id === t.id).sort((a, b) => (b.sold_price ?? 0) - (a.sold_price ?? 0));
+      const limit = teamLimit(t.budget_remaining, squad.length, rules);
       return [
         t.name,
         t.purse,
         t.budget_spent,
         t.budget_remaining,
         squad.length,
+        limit.needed,
+        limit.full ? "Squad full" : limit.maxBid,
         t.purse ? Math.round((t.budget_spent / t.purse) * 1000) / 10 : 0,
         squad[0] ? `${squad[0].name} (${squad[0].sold_price})` : "",
       ];
     }),
   ];
   const ws1 = XLSX.utils.aoa_to_sheet(summary);
-  ws1["!cols"] = [{ wch: 22 }, { wch: 12 }, { wch: 12 }, { wch: 12 }, { wch: 10 }, { wch: 10 }, { wch: 30 }];
+  ws1["!cols"] = [{ wch: 22 }, { wch: 12 }, { wch: 12 }, { wch: 12 }, { wch: 10 }, { wch: 12 }, { wch: 13 }, { wch: 10 }, { wch: 30 }];
   XLSX.utils.book_append_sheet(wb, ws1, "Summary");
 
   const squads: unknown[][] = [["Team", "Player", "Position", "Category", "Preferred Foot", "Age", "Base Price", "Sold Price", "Round"]];

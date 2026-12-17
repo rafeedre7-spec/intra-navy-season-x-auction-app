@@ -5,6 +5,7 @@ import type { RealtimePostgresChangesPayload } from "@supabase/supabase-js";
 import { getBrowserSupabase } from "@/lib/supabase-browser";
 import type { ActivityLog, AuctionState, Player, Team } from "@/lib/types";
 import { byName } from "@/lib/format";
+import { rulesFrom, teamLimits } from "@/lib/rules";
 
 export type ConnectionStatus = "connecting" | "live" | "reconnecting" | "offline" | "unconfigured";
 
@@ -169,7 +170,12 @@ export function useAuctionStats(data: Pick<AuctionData, "teams" | "players" | "s
     // (they return in the next re-draw round once the available pool is empty).
     const allResolved = players.length > 0 && available.length === 0 && unsold.length === 0 && !current;
 
+    const rules = rulesFrom(state);
+    const limits = teamLimits(teams, players, rules);
+
     return {
+      rules,
+      limits,
       teamById,
       current,
       sold,

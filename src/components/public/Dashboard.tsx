@@ -1,7 +1,8 @@
 "use client";
 
+import { DataError } from "@/components/ui/DataError";
 import Link from "next/link";
-import { Activity, BarChart3, MonitorPlay, Shield, Users } from "lucide-react";
+import { Activity, BarChart3, Gavel, MonitorPlay, Shield, Users } from "lucide-react";
 import type { ReactNode } from "react";
 import { useAuctionData, useAuctionStats } from "@/hooks/useAuctionData";
 import { Header } from "./Header";
@@ -12,6 +13,7 @@ import { SpendingChart } from "./SpendingChart";
 import { ActivityFeed } from "./ActivityFeed";
 import { PlayersDirectory } from "./PlayersDirectory";
 import { SetupNotice } from "./SetupNotice";
+import { MaxBidBoard } from "./MaxBidBoard";
 
 function Section({ icon, title, children, right }: { icon: ReactNode; title: string; children: ReactNode; right?: ReactNode }) {
   return (
@@ -38,11 +40,7 @@ export function Dashboard() {
       <Header status={status} />
       <main className="mx-auto max-w-[1600px] space-y-6 px-3 pt-4 sm:px-6 sm:pt-6">
         {status === "unconfigured" && <SetupNotice />}
-        {error && (
-          <div className="rounded-lg border border-danger/50 bg-danger/10 px-4 py-3 text-sm text-rose-200">
-            Could not load auction data: {error}
-          </div>
-        )}
+        {error && <DataError message={error} />}
 
         <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_380px]">
           {loading ? (
@@ -70,8 +68,12 @@ export function Dashboard() {
 
         <KpiCards stats={stats} totalPlayers={players.length} />
 
+        <Section icon={<Gavel size={16} />} title="Captains' Max Bid">
+          <MaxBidBoard teams={teams} stats={stats} />
+        </Section>
+
         <Section icon={<Shield size={16} />} title="Teams">
-          <TeamCards teams={teams} players={players} />
+          <TeamCards teams={teams} players={players} stats={stats} />
         </Section>
 
         <Section icon={<BarChart3 size={16} />} title="Team Spending — Spent vs Remaining">

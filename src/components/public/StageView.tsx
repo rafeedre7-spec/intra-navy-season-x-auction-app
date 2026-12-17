@@ -72,6 +72,7 @@ export function StageView() {
       <div className="grid grid-cols-2 gap-3 md:grid-cols-5">
         {teams.map((t) => {
           const pct = t.purse > 0 ? (t.budget_spent / t.purse) * 100 : 0;
+          const limit = stats.limits.get(t.id);
           const leader = stats.maxRemainingTeams.length < teams.length && stats.maxRemainingTeams.some((x) => x.id === t.id);
           return (
             <div
@@ -84,18 +85,27 @@ export function StageView() {
                 <div className="min-w-0">
                   <div className="display truncate text-lg font-bold uppercase text-white">{t.name}</div>
                   <div className="num text-xs text-steel-300">
-                    {squadCount(t.id)} player{squadCount(t.id) === 1 ? "" : "s"}
+                    {squadCount(t.id)} / {stats.rules.maxSquad} players
                   </div>
                 </div>
               </div>
               <div className="mt-2 flex items-end justify-between">
-                <div className="display num text-3xl font-extrabold" style={{ color: t.color }}>
-                  {pts(t.budget_remaining)}
+                <div>
+                  <div className="text-[10px] uppercase tracking-widest text-steel-400">Max bid</div>
+                  {limit?.canBid ? (
+                    <div className="display num text-3xl font-extrabold leading-none" style={{ color: t.color }}>
+                      {pts(limit.maxBid)}
+                    </div>
+                  ) : (
+                    <div className="display text-2xl font-extrabold uppercase leading-none text-rose-300">
+                      {limit?.full ? "Full" : "—"}
+                    </div>
+                  )}
                 </div>
                 <div className="num text-right text-xs text-steel-400">
-                  spent
+                  purse left
                   <br />
-                  <span className="text-sm font-semibold text-white">{pts(t.budget_spent)}</span>
+                  <span className="text-sm font-semibold text-white">{pts(t.budget_remaining)}</span>
                 </div>
               </div>
               <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-navy-950">

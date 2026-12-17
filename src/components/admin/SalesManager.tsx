@@ -7,6 +7,7 @@ import type { Player } from "@/lib/types";
 import { adminFetch } from "@/lib/admin-client";
 import { cn, dateTimeOf, pts } from "@/lib/format";
 import { isOnLadder } from "@/lib/ladder";
+import { rulesFrom, teamLimit } from "@/lib/rules";
 import { Modal } from "@/components/ui/Modal";
 import { PlayerAvatar } from "@/components/ui/PlayerAvatar";
 import { TeamBadge } from "@/components/ui/TeamBadge";
@@ -96,13 +97,18 @@ function EditSale({ player, data, notify, onClose }: { player: Player; data: Auc
   const [price, setPrice] = useState(String(player.sold_price ?? ""));
   const [busy, setBusy] = useState<string | null>(null);
   const value = Number(price.replace(/[,\s]/g, ""));
-  const validPrice = Number.isInteger(value) && value > 0;
+  const validPrice = Number.isInteger(value) && value >= rulesFrom(data.state).minBid;
 
-  const available = (tid: string) => {
+  const rules = rulesFrom(data.state);
+  // Same as public.team_max_bid(team, player): treat this sale as if it had not happened.
+  const limitFor = (tid: string) => {
     const t = data.teams.find((x) => x.id === tid);
-    if (!t) return 0;
-    return t.budget_remaining + (tid === player.team_id ? player.sold_price ?? 0 : 0);
+    if (!t) return null;
+    const remaining = t.budget_remaining + (tid === player.team_id ? player.sold_price ?? 0 : 0);
+    const squad = data.players.filter((p) => p.status === "sold" && p.team_id === tid && p.id !== player.id).length;
+    return teamLimit(remaining, squad, rules);
   };
+  const available = (tid: string) => limitFor(tid)?.maxBid ?? 0;
   const overBudget = validPrice && teamId && value > available(teamId);
 
   async function act(label: string, body: unknown, msg: string) {
@@ -134,7 +140,7 @@ function EditSale({ player, data, notify, onClose }: { player: Player; data: Auc
         <div className="grid gap-1.5">
           {data.teams.map((t) => {
             const avail = available(t.id);
-            const ok = !validPrice || value <= avail;
+            const ok = !limitFor(t.id)?.full && (!validPrice || value <= avail);
             return (
               <label
                 key={t.id}
@@ -147,7 +153,9 @@ function EditSale({ player, data, notify, onClose }: { player: Player; data: Auc
                 <input type="radio" name="team" checked={teamId === t.id} onChange={() => setTeamId(t.id)} className="accent-cyan-400" disabled={!ok} />
                 <TeamBadge team={t} size={22} />
                 <span className="flex-1 text-white">{t.name}</span>
-                <span className="num text-xs text-steel-300">{pts(avail)} available</span>
+                <span className="num text-xs text-steel-300">
+                  {limitFor(t.id)?.full ? "squad full" : `max bid ${pts(avail)}`}
+                </span>
               </label>
             );
           })}
@@ -157,7 +165,10 @@ function EditSale({ player, data, notify, onClose }: { player: Player; data: Auc
         <label className="label" htmlFor="sp">Sold price</label>
         <input id="sp" className="input num" inputMode="numeric" value={price} onChange={(e) => setPrice(e.target.value)} />
         {validPrice && !isOnLadder(value) && <p className="mt-1 text-xs text-amber-200">Note: {pts(value)} is off the increment ladder.</p>}
-        {overBudget && <p className="mt-1 text-xs text-rose-300">This team cannot afford {pts(value)}.</p>}
+        {overBudget && <p className="mt-1 text-xs text-rose-300">{pts(value)} is above this team&apos;s max bid.</p>}
+        {price !== "" && Number.isInteger(value) && value > 0 && !validPrice && (
+          <p className="mt-1 text-xs text-rose-300">Minimum bid is {pts(rules.minBid)}.</p>
+        )}
       </div>
       <button
         className="btn btn-primary w-full"

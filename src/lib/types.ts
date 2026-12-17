@@ -37,6 +37,10 @@ export interface AuctionState {
   current_round: number;
   is_complete: boolean;
   default_purse: number;
+  /** Squad rules (may be missing on databases created before v1.1 until schema.sql is re-run). */
+  min_squad?: number;
+  max_squad?: number;
+  min_bid?: number;
   updated_at: string;
 }
 

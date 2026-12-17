@@ -1,4 +1,5 @@
 import type { PlayerInput } from "./types";
+import { DEFAULT_RULES } from "./rules";
 
 export const PLAYER_COLUMNS = ["Name", "Base Price", "Position", "Preferred Foot", "Age", "Category"] as const;
 
@@ -30,6 +31,7 @@ export function validatePlayer(raw: Record<string, unknown>): ValidationResult {
   const bp = toNumber(raw.base_price);
   if (bp === null) errors.push("Base Price is required");
   else if (Number.isNaN(bp) || bp < 0 || !Number.isInteger(bp)) errors.push("Base Price must be a whole number ≥ 0");
+  else if (bp < DEFAULT_RULES.minBid) errors.push(`Base Price must be at least the minimum bid (${DEFAULT_RULES.minBid})`);
   else if (bp > 10_000_000) errors.push("Base Price is too large");
 
   const age = toNumber(raw.age);

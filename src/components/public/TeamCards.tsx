@@ -4,11 +4,25 @@ import { useState } from "react";
 import { ChevronDown, Users } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
 import type { Player, Team } from "@/lib/types";
+import type { SquadRules, TeamLimit } from "@/lib/rules";
+import type { AuctionStats } from "@/hooks/useAuctionData";
 import { cn, pts } from "@/lib/format";
 import { TeamBadge } from "@/components/ui/TeamBadge";
 import { PlayerAvatar } from "@/components/ui/PlayerAvatar";
 
-export function TeamCard({ team, squad, defaultOpen }: { team: Team; squad: Player[]; defaultOpen?: boolean }) {
+export function TeamCard({
+  team,
+  squad,
+  limit,
+  rules,
+  defaultOpen,
+}: {
+  team: Team;
+  squad: Player[];
+  limit?: TeamLimit;
+  rules: SquadRules;
+  defaultOpen?: boolean;
+}) {
   const [open, setOpen] = useState(Boolean(defaultOpen));
   const pct = team.purse > 0 ? Math.min(100, (team.budget_spent / team.purse) * 100) : 0;
   const broke = team.budget_remaining <= 0;
@@ -21,7 +35,8 @@ export function TeamCard({ team, squad, defaultOpen }: { team: Team; squad: Play
           <div className="min-w-0 flex-1">
             <h3 className="display truncate text-xl font-bold uppercase tracking-wide text-white">{team.name}</h3>
             <div className="flex items-center gap-1.5 text-xs text-steel-300">
-              <Users size={12} /> <span className="num">{squad.length}</span> player{squad.length === 1 ? "" : "s"} acquired
+              <Users size={12} /> <span className="num">{squad.length}</span> / <span className="num">{rules.maxSquad}</span> players
+              {limit && limit.needed > 0 && <span className="text-amber-200"> · needs {limit.needed} more</span>}
               {broke && <span className="chip ml-1 border-danger/50 text-rose-200">Purse exhausted</span>}
             </div>
           </div>
@@ -46,6 +61,16 @@ export function TeamCard({ team, squad, defaultOpen }: { team: Team; squad: Play
           <span className="num">{pct.toFixed(1)}% spent</span>
           <span className="num">Purse {pts(team.purse)}</span>
         </div>
+        {limit && (
+          <div className="mt-3 flex items-center justify-between rounded-lg border border-steel-600/40 bg-navy-950/50 px-3 py-1.5">
+            <span className="text-[10px] uppercase tracking-widest text-steel-400">Max bid now</span>
+            {limit.canBid ? (
+              <span className="display num text-xl font-extrabold text-white">{pts(limit.maxBid)}</span>
+            ) : (
+              <span className="display text-lg font-bold uppercase text-rose-300">{limit.full ? "Squad full" : "Can't bid"}</span>
+            )}
+          </div>
+        )}
       </div>
 
       <button
@@ -87,13 +112,15 @@ export function TeamCard({ team, squad, defaultOpen }: { team: Team; squad: Play
   );
 }
 
-export function TeamCards({ teams, players }: { teams: Team[]; players: Player[] }) {
+export function TeamCards({ teams, players, stats }: { teams: Team[]; players: Player[]; stats: AuctionStats }) {
   return (
     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
       {teams.map((t) => (
         <TeamCard
           key={t.id}
           team={t}
+          limit={stats.limits.get(t.id)}
+          rules={stats.rules}
           squad={players
             .filter((p) => p.status === "sold" && p.team_id === t.id)
             .sort((a, b) => (b.sold_price ?? 0) - (a.sold_price ?? 0))}

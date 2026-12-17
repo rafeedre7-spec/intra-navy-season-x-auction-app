@@ -1,5 +1,6 @@
 "use client";
 
+import { DataError } from "@/components/ui/DataError";
 import Link from "next/link";
 import { useState } from "react";
 import { ExternalLink, FileSpreadsheet, Gavel, LogOut, MonitorPlay, Settings, Undo2, Users } from "lucide-react";
@@ -75,11 +76,7 @@ export function AdminPanel({ onLogout }: { onLogout: () => void }) {
 
       <main className="mx-auto max-w-[1400px] px-3 pt-4 sm:px-6">
         {data.status === "unconfigured" && <SetupNotice />}
-        {data.error && (
-          <div className="mb-4 rounded-lg border border-danger/50 bg-danger/10 px-4 py-3 text-sm text-rose-200">
-            Could not load data: {data.error}
-          </div>
-        )}
+        {data.error && <DataError message={data.error} />}
         {tab === "control" && <AuctionControl data={data} stats={stats} notify={notify} />}
         {tab === "players" && <PlayerManager data={data} stats={stats} notify={notify} />}
         {tab === "import" && <ImportPanel data={data} notify={notify} onDone={() => setTab("players")} />}

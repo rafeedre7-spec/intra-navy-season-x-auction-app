@@ -1,12 +1,9 @@
 import type { NextConfig } from "next";
 
-const supabaseHost = (() => {
-  try {
-    return process.env.NEXT_PUBLIC_SUPABASE_URL ? new URL(process.env.NEXT_PUBLIC_SUPABASE_URL).hostname : undefined;
-  } catch {
-    return undefined;
-  }
-})();
+import { normalizeSupabaseUrl } from "./src/lib/supabase-url";
+
+const supabaseUrl = normalizeSupabaseUrl(process.env.NEXT_PUBLIC_SUPABASE_URL);
+const supabaseHost = supabaseUrl ? new URL(supabaseUrl).hostname : undefined;
 
 const nextConfig: NextConfig = {
   cacheComponents: true,

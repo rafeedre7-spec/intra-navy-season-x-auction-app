@@ -54,6 +54,12 @@ create table if not exists public.auction_state (
   updated_at        timestamptz not null default now()
 );
 
+-- Squad rules (added in v1.1; ALTERs keep re-runs safe on existing projects).
+-- Every team must finish with min_squad..max_squad players; every sale is >= min_bid.
+alter table public.auction_state add column if not exists min_squad integer not null default 12;
+alter table public.auction_state add column if not exists max_squad integer not null default 14;
+alter table public.auction_state add column if not exists min_bid   integer not null default 500;
+
 create table if not exists public.activity_logs (
   id          bigint generated always as identity primary key,
   type        text not null,          -- DRAWN, SOLD, UNSOLD, RETURNED, ROUND_STARTED, SALE_UNDONE, ...
@@ -144,6 +150,23 @@ end $$;
 create or replace function public.fmt_pts(v integer) returns text
 language sql immutable as $$ select to_char(v, 'FM999,999,999,990') $$;
 
+-- Maximum a team may bid right now: the purse left after reserving min_bid for every
+-- compulsory slot still to fill (to reach min_squad) after this purchase.
+-- 0 when the squad is full. p_exclude_player lets edit_sale ignore the sale being edited.
+create or replace function public.team_max_bid(p_team_id uuid, p_exclude_player uuid default null)
+returns integer language plpgsql stable security definer set search_path = public as $$
+declare st public.auction_state; remaining int; squad int;
+begin
+  select * into st from auction_state where id = 1;
+  select t.budget_remaining + coalesce((select sold_price from players
+           where id = p_exclude_player and status = 'sold' and team_id = t.id), 0)
+    into remaining from teams t where t.id = p_team_id;
+  select count(*) into squad from players
+   where team_id = p_team_id and status = 'sold' and id is distinct from p_exclude_player;
+  if squad >= st.max_squad then return 0; end if;
+  return greatest(0, remaining - st.min_bid * greatest(0, st.min_squad - (squad + 1)));
+end $$;
+
 create or replace function public.touch_updated_at() returns trigger
 language plpgsql as $$ begin new.updated_at := now(); return new; end $$;
 
@@ -213,7 +236,7 @@ end $$;
 
 create or replace function public.sell_player(p_player_id uuid, p_team_id uuid, p_price integer)
 returns void language plpgsql security definer set search_path = public as $$
-declare st public.auction_state; pl public.players; tm public.teams;
+declare st public.auction_state; pl public.players; tm public.teams; max_bid int;
 begin
   select * into st from auction_state where id = 1 for update;
   if st.current_player_id is distinct from p_player_id then
@@ -223,9 +246,16 @@ begin
   if pl.status <> 'drawn' then raise exception 'Player is not in drawn state.'; end if;
   select * into tm from teams where id = p_team_id for update;
   if not found then raise exception 'Team not found.'; end if;
-  if p_price is null or p_price <= 0 then raise exception 'Price must be greater than zero.'; end if;
-  if p_price > tm.budget_remaining then
-    raise exception '% only has % pts remaining.', tm.name, fmt_pts(tm.budget_remaining);
+  if p_price is null or p_price < st.min_bid then
+    raise exception 'Price must be at least the minimum bid of %.', fmt_pts(st.min_bid);
+  end if;
+  max_bid := team_max_bid(tm.id);
+  if max_bid = 0 and (select count(*) from players where team_id = tm.id and status = 'sold') >= st.max_squad then
+    raise exception '% already has the maximum of % players.', tm.name, st.max_squad;
+  end if;
+  if p_price > max_bid then
+    raise exception '% can bid at most % (must keep % per remaining compulsory slot).',
+      tm.name, fmt_pts(max_bid), fmt_pts(st.min_bid);
   end if;
 
   update teams set budget_spent = budget_spent + p_price where id = tm.id;
@@ -308,19 +338,26 @@ end $$;
 -- Change the team and/or price of a completed sale with purse recalculation.
 create or replace function public.edit_sale(p_player_id uuid, p_team_id uuid, p_price integer)
 returns void language plpgsql security definer set search_path = public as $$
-declare pl public.players; old_tm public.teams; new_tm public.teams; available int;
+declare st public.auction_state; pl public.players; old_tm public.teams; new_tm public.teams; available int;
 begin
-  perform 1 from auction_state where id = 1 for update;
+  select * into st from auction_state where id = 1 for update;
   select * into pl from players where id = p_player_id for update;
   if not found or pl.status <> 'sold' then raise exception 'Player is not sold.'; end if;
-  if p_price is null or p_price <= 0 then raise exception 'Price must be greater than zero.'; end if;
+  if p_price is null or p_price < st.min_bid then
+    raise exception 'Price must be at least the minimum bid of %.', fmt_pts(st.min_bid);
+  end if;
   select * into old_tm from teams where id = pl.team_id for update;
   select * into new_tm from teams where id = p_team_id for update;
   if new_tm.id is null then raise exception 'Team not found.'; end if;
 
-  available := new_tm.budget_remaining + case when new_tm.id = old_tm.id then pl.sold_price else 0 end;
+  -- Max bid for the target team as if this sale had not happened.
+  available := team_max_bid(new_tm.id, pl.id);
+  if (select count(*) from players where team_id = new_tm.id and status = 'sold' and id <> pl.id) >= st.max_squad then
+    raise exception '% already has the maximum of % players.', new_tm.name, st.max_squad;
+  end if;
   if p_price > available then
-    raise exception '% only has % pts available for this sale.', new_tm.name, fmt_pts(available);
+    raise exception '% can bid at most % for this player (must keep % per remaining compulsory slot).',
+      new_tm.name, fmt_pts(available), fmt_pts(st.min_bid);
   end if;
 
   if old_tm.id is not null then
@@ -407,7 +444,7 @@ do $$
 declare f text;
 begin
   foreach f in array array[
-    'draw_next_player()', 'set_current_bid(integer)', 'sell_player(uuid,uuid,integer)',
+    'draw_next_player()', 'set_current_bid(integer)', 'team_max_bid(uuid,uuid)', 'sell_player(uuid,uuid,integer)',
     'mark_unsold(uuid)', 'return_to_pool(uuid)', 'undo_last_result()',
     'edit_sale(uuid,uuid,integer)', 'cancel_sale(uuid,text)', 'reset_auction(boolean)',
     'import_players(jsonb,boolean)'
