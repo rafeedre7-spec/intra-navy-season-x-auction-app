@@ -7,8 +7,14 @@ import { useAuctionData, useAuctionStats } from "@/hooks/useAuctionData";
 import { LiveIndicator } from "@/components/ui/LiveIndicator";
 import { TeamBadge } from "@/components/ui/TeamBadge";
 import { cn, pts } from "@/lib/format";
+import { accentBorder, fillStyle } from "@/lib/brand";
 import { Logo } from "./Header";
 import { StageCard } from "./StageCard";
+import { PoweredBy } from "./Brand";
+import { Celebration } from "./Celebration";
+import { useAuctionEvents, useViewerCount } from "@/hooks/useLiveExtras";
+import { ViewerCount } from "@/components/ui/ViewerCount";
+import { SoundToggle } from "@/components/ui/SoundToggle";
 import { KpiCards } from "./KpiCards";
 import { SetupNotice } from "./SetupNotice";
 
@@ -16,7 +22,9 @@ import { SetupNotice } from "./SetupNotice";
 export function StageView() {
   const data = useAuctionData();
   const stats = useAuctionStats(data);
-  const { teams, players, state, status } = data;
+  const { teams, players, state, status, logs, loading } = data;
+  const viewers = useViewerCount();
+  const { event, dismiss } = useAuctionEvents(logs, players, !loading);
   const [fullscreen, setFullscreen] = useState(false);
 
   useEffect(() => {
@@ -35,9 +43,16 @@ export function StageView() {
   return (
     <div className="flex min-h-screen flex-col gap-4 p-3 sm:p-4 lg:h-screen lg:p-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <Logo />
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-6">
+          <Logo />
+          <div className="hidden xl:block">
+            <PoweredBy size={32} />
+          </div>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
           <LiveIndicator status={status} />
+          <ViewerCount count={viewers} />
+          <SoundToggle />
           <button className="btn btn-ghost px-2" onClick={toggleFullscreen} title="Toggle fullscreen">
             {fullscreen ? <Minimize size={18} /> : <Maximize size={18} />}
           </button>
@@ -78,7 +93,7 @@ export function StageView() {
             <div
               key={t.id}
               className={cn("panel p-3", leader && "ring-1 ring-cyan-accent/60")}
-              style={{ borderTop: `3px solid ${t.color}` }}
+              style={accentBorder(t)}
             >
               <div className="flex items-center gap-2">
                 <TeamBadge team={t} size={36} />
@@ -109,12 +124,13 @@ export function StageView() {
                 </div>
               </div>
               <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-navy-950">
-                <div className="h-full transition-all duration-700" style={{ width: `${pct}%`, background: t.color }} />
+                <div className="h-full transition-all duration-700" style={{ width: `${pct}%`, ...fillStyle(t) }} />
               </div>
             </div>
           );
         })}
       </div>
+      <Celebration event={event} onDone={dismiss} players={players} teamById={stats.teamById} />
     </div>
   );
 }

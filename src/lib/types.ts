@@ -10,6 +10,11 @@ export interface Team {
   budget_spent: number;
   budget_remaining: number;
   created_at: string;
+  /** Added client-side by brandTeam(): true team colour, crest image, confetti palette. */
+  fill?: string;
+  dark?: boolean;
+  logo?: string | null;
+  confetti?: string[];
 }
 
 export interface Player {

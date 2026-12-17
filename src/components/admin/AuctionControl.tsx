@@ -383,7 +383,7 @@ function OnStage({
                   selected ? "bg-navy-700" : "border-steel-600/40 bg-navy-950/40 hover:bg-navy-800",
                   !ok && "cursor-not-allowed opacity-40",
                 )}
-                style={selected ? { borderColor: t.color, boxShadow: `0 0 0 1px ${t.color}` } : undefined}
+                style={selected ? { borderColor: t.dark ? "#e2e8f0" : (t.fill ?? t.color), boxShadow: `0 0 0 1px ${t.dark ? "#e2e8f0" : (t.fill ?? t.color)}` } : undefined}
                 aria-pressed={selected}
               >
                 <TeamBadge team={t} size={32} />

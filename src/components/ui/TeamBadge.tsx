@@ -1,49 +1,43 @@
+/* eslint-disable @next/next/no-img-element -- small static crest images, already optimised */
 import type { Team } from "@/lib/types";
+import { teamFill } from "@/lib/brand";
 
 interface Props {
-  team: Pick<Team, "short_code" | "color" | "name"> | null | undefined;
+  team: Pick<Team, "short_code" | "color" | "name" | "fill" | "dark" | "logo"> | null | undefined;
   size?: number;
   className?: string;
 }
 
-/** SVG shield emblem with the team's monogram — no external images. */
+/** Team crest (official logo), with an SVG monogram shield as fallback for unknown teams. */
 export function TeamBadge({ team, size = 36, className }: Props) {
   if (!team) return null;
+  if (team.logo) {
+    const ring = team.dark ? "rgba(226,232,240,0.55)" : teamFill(team);
+    return (
+      <img
+        src={team.logo}
+        alt={`${team.name} crest`}
+        width={size}
+        height={size}
+        loading="lazy"
+        decoding="async"
+        className={`inline-block shrink-0 rounded-[22%] bg-black object-cover ${className ?? ""}`}
+        style={{ width: size, height: size, boxShadow: `0 0 0 ${size >= 28 ? 1.5 : 1}px ${ring}` }}
+      />
+    );
+  }
+  const color = teamFill(team);
   const id = `g-${team.short_code}`;
   return (
-    <svg
-      width={size}
-      height={size}
-      viewBox="0 0 48 48"
-      role="img"
-      aria-label={`${team.name} emblem`}
-      className={className}
-    >
+    <svg width={size} height={size} viewBox="0 0 48 48" role="img" aria-label={`${team.name} emblem`} className={className}>
       <defs>
         <linearGradient id={id} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor={team.color} stopOpacity="0.95" />
-          <stop offset="100%" stopColor={team.color} stopOpacity="0.55" />
+          <stop offset="0%" stopColor={color} stopOpacity="0.95" />
+          <stop offset="100%" stopColor={color} stopOpacity="0.55" />
         </linearGradient>
       </defs>
-      <path
-        d="M24 3 42 9.5v12.2C42 33.4 34.6 41.4 24 45 13.4 41.4 6 33.4 6 21.7V9.5z"
-        fill="#0b1a33"
-        stroke={`url(#${id})`}
-        strokeWidth="2.5"
-      />
-      <path d="M24 7.5 38 12.6v9.1C38 31 32.3 37.6 24 40.6 15.7 37.6 10 31 10 21.7v-9.1z" fill={`url(#${id})`} opacity="0.22" />
-      {/* anchor stroke motif */}
-      <path d="M14 32c3 3.4 6.4 5 10 5s7-1.6 10-5" fill="none" stroke={team.color} strokeWidth="1.6" strokeLinecap="round" opacity="0.7" />
-      <text
-        x="24"
-        y="27"
-        textAnchor="middle"
-        fontFamily="var(--font-barlow), Arial Narrow, Arial, sans-serif"
-        fontWeight="800"
-        fontSize="15"
-        letterSpacing="0.5"
-        fill="#f8fafc"
-      >
+      <path d="M24 3 42 9.5v12.2C42 33.4 34.6 41.4 24 45 13.4 41.4 6 33.4 6 21.7V9.5z" fill="#0b1a33" stroke={`url(#${id})`} strokeWidth="2.5" />
+      <text x="24" y="28" textAnchor="middle" fontFamily="Arial Narrow, Arial, sans-serif" fontWeight="800" fontSize="15" fill="#f8fafc">
         {team.short_code}
       </text>
     </svg>

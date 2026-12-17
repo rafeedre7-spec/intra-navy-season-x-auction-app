@@ -79,12 +79,19 @@ create index if not exists activity_created_idx on public.activity_logs(created_
 -- Seed: 5 teams + state row
 -- ---------------------------------------------------------------------
 insert into public.teams (name, short_code, color, sort_order, purse) values
-  ('Tiger Sharks',  'TS', '#F97316', 1, 100000),
-  ('Sea Wolves',    'SW', '#38BDF8', 2, 100000),
-  ('Thunder Fleet', 'TF', '#FACC15', 3, 100000),
-  ('Royal Armada',  'RA', '#A78BFA', 4, 100000),
-  ('Sea Raptors',   'SR', '#34D399', 5, 100000)
+  ('Tiger Sharks',  'TS', '#050505', 1, 100000),
+  ('Sea Wolves',    'SW', '#16A34A', 2, 100000),
+  ('Thunder Fleet', 'TF', '#F8FAFC', 3, 100000),
+  ('Royal Armada',  'RA', '#2563EB', 4, 100000),
+  ('Sea Raptors',   'SR', '#DC2626', 5, 100000)
 on conflict (name) do nothing;
+
+-- Official team colours (v1.2). The app also applies these by team name, so this only keeps
+-- the database (and anything reading it directly) consistent. Safe to re-run.
+update public.teams set color = v.color
+  from (values ('Tiger Sharks', '#050505'), ('Sea Wolves', '#16A34A'), ('Sea Raptors', '#DC2626'),
+               ('Royal Armada', '#2563EB'), ('Thunder Fleet', '#F8FAFC')) as v(name, color)
+ where teams.name = v.name and teams.color is distinct from v.color;
 
 insert into public.auction_state (id) values (1) on conflict (id) do nothing;
 

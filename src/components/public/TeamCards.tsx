@@ -5,6 +5,7 @@ import { ChevronDown, Users } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
 import type { Player, Team } from "@/lib/types";
 import type { SquadRules, TeamLimit } from "@/lib/rules";
+import { accentBorder, fillStyle } from "@/lib/brand";
 import type { AuctionStats } from "@/hooks/useAuctionData";
 import { cn, pts } from "@/lib/format";
 import { TeamBadge } from "@/components/ui/TeamBadge";
@@ -28,7 +29,7 @@ export function TeamCard({
   const broke = team.budget_remaining <= 0;
 
   return (
-    <div className="panel overflow-hidden" style={{ borderTop: `3px solid ${team.color}` }}>
+    <div className="panel overflow-hidden" style={accentBorder(team)}>
       <div className="p-4">
         <div className="flex items-center gap-3">
           <TeamBadge team={team} size={44} />
@@ -36,8 +37,11 @@ export function TeamCard({
             <h3 className="display truncate text-xl font-bold uppercase tracking-wide text-white">{team.name}</h3>
             <div className="flex items-center gap-1.5 text-xs text-steel-300">
               <Users size={12} /> <span className="num">{squad.length}</span> / <span className="num">{rules.maxSquad}</span> players
-              {limit && limit.needed > 0 && <span className="text-amber-200"> · needs {limit.needed} more</span>}
+
               {broke && <span className="chip ml-1 border-danger/50 text-rose-200">Purse exhausted</span>}
+            </div>
+            <div className="text-[11px] text-amber-200/90">
+              {limit && limit.needed > 0 ? `Needs ${limit.needed} more to reach ${rules.minSquad}` : <span className="text-green-300">Minimum squad met</span>}
             </div>
           </div>
         </div>
@@ -55,7 +59,7 @@ export function TeamCard({
           </div>
         </div>
         <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-navy-950" title={`${pct.toFixed(1)}% of purse spent`}>
-          <div className="h-full rounded-full transition-all duration-700" style={{ width: `${pct}%`, background: team.color }} />
+          <div className="h-full rounded-full transition-all duration-700" style={{ width: `${pct}%`, ...fillStyle(team) }} />
         </div>
         <div className="mt-1 flex justify-between text-[11px] text-steel-400">
           <span className="num">{pct.toFixed(1)}% spent</span>

@@ -6,6 +6,7 @@ import { getBrowserSupabase } from "@/lib/supabase-browser";
 import type { ActivityLog, AuctionState, Player, Team } from "@/lib/types";
 import { byName } from "@/lib/format";
 import { rulesFrom, teamLimits } from "@/lib/rules";
+import { brandTeam } from "@/lib/brand";
 
 export type ConnectionStatus = "connecting" | "live" | "reconnecting" | "offline" | "unconfigured";
 
@@ -73,7 +74,7 @@ export function useAuctionData(): AuctionData {
       setError(firstError.message);
     } else {
       setError(null);
-      setTeams((t.data ?? []) as Team[]);
+      setTeams(((t.data ?? []) as Team[]).map(brandTeam));
       setPlayers((p.data ?? []) as Player[]);
       setState((s.data ?? null) as AuctionState | null);
       setLogs((l.data ?? []) as ActivityLog[]);
@@ -95,7 +96,11 @@ export function useAuctionData(): AuctionData {
     const channel = sb
       .channel("auction-live")
       .on("postgres_changes", { event: "*", schema: "public", table: "teams" }, (payload) =>
-        setTeams((prev) => applyChange<Team>(prev, payload).sort((a, b) => a.sort_order - b.sort_order)),
+        setTeams((prev) =>
+          applyChange<Team>(prev, payload)
+            .map(brandTeam)
+            .sort((a, b) => a.sort_order - b.sort_order),
+        ),
       )
       .on("postgres_changes", { event: "*", schema: "public", table: "players" }, (payload) =>
         setPlayers((prev) => applyChange<Player>(prev, payload).sort(byName)),

@@ -7,6 +7,8 @@ import { ExternalLink, FileSpreadsheet, Gavel, LogOut, MonitorPlay, Settings, Un
 import { useAuctionData, useAuctionStats } from "@/hooks/useAuctionData";
 import { Logo } from "@/components/public/Header";
 import { LiveIndicator } from "@/components/ui/LiveIndicator";
+import { ViewerCount } from "@/components/ui/ViewerCount";
+import { useViewerCount } from "@/hooks/useLiveExtras";
 import { SetupNotice } from "@/components/public/SetupNotice";
 import { cn } from "@/lib/format";
 import { AuctionControl } from "./AuctionControl";
@@ -30,6 +32,7 @@ export function AdminPanel({ onLogout }: { onLogout: () => void }) {
   const data = useAuctionData();
   const stats = useAuctionStats(data);
   const [tab, setTab] = useState<TabId>("control");
+  const viewers = useViewerCount();
   const { toasts, notify } = useToasts();
 
   async function logout() {
@@ -47,6 +50,7 @@ export function AdminPanel({ onLogout }: { onLogout: () => void }) {
           </div>
           <div className="flex items-center gap-2">
             <LiveIndicator status={data.status} />
+            <ViewerCount count={viewers} />
             <Link href="/" target="_blank" className="btn btn-ghost px-2.5" title="Open public board">
               <ExternalLink size={15} /> <span className="hidden text-xs sm:inline">Public</span>
             </Link>

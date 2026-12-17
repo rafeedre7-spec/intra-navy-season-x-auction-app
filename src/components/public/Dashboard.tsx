@@ -14,6 +14,9 @@ import { ActivityFeed } from "./ActivityFeed";
 import { PlayersDirectory } from "./PlayersDirectory";
 import { SetupNotice } from "./SetupNotice";
 import { MaxBidBoard } from "./MaxBidBoard";
+import { Banner, PoweredBy } from "./Brand";
+import { Celebration } from "./Celebration";
+import { useAuctionEvents, useViewerCount } from "@/hooks/useLiveExtras";
 
 function Section({ icon, title, children, right }: { icon: ReactNode; title: string; children: ReactNode; right?: ReactNode }) {
   return (
@@ -34,15 +37,19 @@ export function Dashboard() {
   const data = useAuctionData();
   const stats = useAuctionStats(data);
   const { teams, players, state, logs, status, loading, error } = data;
+  const viewers = useViewerCount();
+  const { event, dismiss } = useAuctionEvents(logs, players, !loading);
 
   return (
     <div className="min-h-screen pb-16">
-      <Header status={status} />
+      <Header status={status} viewers={viewers} />
       <main className="mx-auto max-w-[1600px] space-y-6 px-3 pt-4 sm:px-6 sm:pt-6">
         {status === "unconfigured" && <SetupNotice />}
         {error && <DataError message={error} />}
 
-        <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_380px]">
+        <Banner className="lg:hidden" />
+
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_380px]">
           {loading ? (
             <div className="panel h-[340px] animate-pulse" />
           ) : (
@@ -57,12 +64,15 @@ export function Dashboard() {
               hasPlayers={players.length > 0}
             />
           )}
-          <div className="panel flex max-h-[420px] flex-col p-4 lg:max-h-none">
+          <div className="flex min-w-0 flex-col gap-4">
+          <Banner className="hidden lg:block" />
+          <div className="panel flex max-h-[420px] min-h-0 flex-1 flex-col p-4 lg:max-h-none">
             <h2 className="mb-3 flex items-center gap-2 text-cyan-accent">
               <Activity size={16} />
               <span className="panel-title text-sm">Recent Activity</span>
             </h2>
-            <ActivityFeed logs={logs} teamById={stats.teamById} limit={30} className="min-h-0 flex-1 lg:max-h-[440px]" />
+            <ActivityFeed logs={logs} teamById={stats.teamById} limit={30} className="min-h-0 flex-1 lg:max-h-[300px]" />
+          </div>
           </div>
         </div>
 
@@ -92,9 +102,11 @@ export function Dashboard() {
           <Link href="/stage" className="btn sm:hidden">
             <MonitorPlay size={16} /> Stage Mode
           </Link>
+          <PoweredBy className="mt-2" />
           <p>Intra Navy Season X · Live auction board · Updates in real time — no refresh needed.</p>
         </footer>
       </main>
+      <Celebration event={event} onDone={dismiss} players={players} teamById={stats.teamById} />
     </div>
   );
 }

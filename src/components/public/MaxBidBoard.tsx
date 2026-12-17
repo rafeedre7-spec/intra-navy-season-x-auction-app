@@ -3,6 +3,7 @@ import type { AuctionStats } from "@/hooks/useAuctionData";
 import type { Team } from "@/lib/types";
 import { cn, pts } from "@/lib/format";
 import { TeamBadge } from "@/components/ui/TeamBadge";
+import { fillStyle } from "@/lib/brand";
 
 /**
  * Each captain's maximum legal bid, recalculated live after every sale and round:
@@ -65,7 +66,7 @@ export function MaxBidBoard({ teams, stats }: { teams: Team[]; stats: AuctionSta
                 </span>
               </div>
               <div className="relative mt-1 h-1.5 rounded-full bg-navy-900">
-                <div className="h-full rounded-full transition-all duration-700" style={{ width: `${squadPct}%`, background: t.color }} />
+                <div className="h-full rounded-full transition-all duration-700" style={{ width: `${squadPct}%`, ...fillStyle(t) }} />
                 <div
                   className="absolute -top-0.5 h-2.5 w-0.5 bg-steel-200/70"
                   style={{ left: `${minPct}%` }}

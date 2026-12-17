@@ -10,7 +10,8 @@ export function SpendingChart({ teams, height = 260 }: { teams: Team[]; height?:
     name: t.name,
     Spent: t.budget_spent,
     Remaining: t.budget_remaining,
-    color: t.color,
+    color: t.fill ?? t.color,
+    dark: Boolean(t.dark),
   }));
   const max = Math.max(1, ...teams.map((t) => t.purse));
 
@@ -33,9 +34,9 @@ export function SpendingChart({ teams, height = 260 }: { teams: Team[]; height?:
             formatter={(value, name) => [pts(Number(value)), String(name)]}
           />
           <Legend wrapperStyle={{ fontSize: 12, color: "#9fb0cc" }} />
-          <Bar dataKey="Spent" stackId="a" fill="#22d3ee" animationDuration={600}>
+          <Bar dataKey="Spent" name="Spent (team colour)" stackId="a" fill="#cbd5e1" animationDuration={600}>
             {data.map((d) => (
-              <Cell key={d.name} fill={d.color} />
+              <Cell key={d.name} fill={d.color} stroke={d.dark ? "rgba(226,232,240,0.6)" : undefined} strokeWidth={d.dark ? 1 : 0} />
             ))}
           </Bar>
           <Bar dataKey="Remaining" stackId="a" fill="#2a4268" radius={[0, 4, 4, 0]} animationDuration={600} />

@@ -91,6 +91,28 @@ corrupt the purses. `budget_remaining` is a generated column (`purse − budget_
 - The database enforces the rule too: `sell_player` and `edit_sale` call `team_max_bid()`.
 - To change the rules, run `update auction_state set min_squad = 12, max_squad = 14, min_bid = 500;`.
 
+### Branding, viewer count, sounds and celebrations
+- **Logos:** the team crests (`public/brand/teams/*.webp`), tournament logo, organizer logo and
+  banner are in `public/brand/`, already resized and compressed. The tournament logo is also the
+  browser icon (`src/app/icon.png`, `apple-icon.png`). The banner is the link-preview image
+  (`src/app/opengraph-image.jpg`). To replace one, keep the same file name.
+- **Team colours:** Sea Wolves green, Sea Raptors red, Royal Armada blue, Thunder Fleet white,
+  Tiger Sharks black. They are set in `src/lib/brand.ts`, keyed by team name. Black and white get
+  a light outline on bars and swatches, and Tiger Sharks' numbers are shown in graphite grey so
+  they stay readable on the dark background.
+- **Live viewer count:** "N watching" uses Supabase Realtime Presence and counts every open page.
+  It shares the data-sync connection, so it costs nothing extra. **Capacity:** each viewer holds
+  one realtime connection. Supabase's free plan allows **200 concurrent realtime connections**;
+  above that, extra viewers still load the page but don't get live updates. If you expect more
+  than about 150 devices at once, upgrade the Supabase plan for the event day.
+- **Celebrations:** every page except admin shows a full-screen moment for **SOLD** (team-colour
+  confetti), **UNSOLD** (muted, no confetti) and **NEW RECORD** (a sale above the previous
+  highest sale: gold fireworks and fanfare). A refresh or reconnect never replays an old result.
+  Celebrations respect the device's "reduce motion" setting.
+- **Sounds:** synthesised in the browser (no audio files). Browsers only play sound after a tap,
+  so each device needs one tap on the speaker button ("Sound off" → "Sound on"); the choice is
+  remembered. On the projector laptop, tap it once after opening `/stage`.
+
 ### Bid ladder
 `500 → 1,000` (+100) · `→ 2,000` (+200) · `→ 5,000` (+500) · `→ 10,000` (+1,000) ·
 `→ 20,000` (+2,000) · `→ 50,000` (+5,000) · `→ 100,000` (+10,000).

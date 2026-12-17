@@ -6,6 +6,7 @@ import type { Player } from "@/lib/types";
 import { cn, pts } from "@/lib/format";
 import { PlayerAvatar } from "@/components/ui/PlayerAvatar";
 import { RoundBadge } from "@/components/ui/Chips";
+import { Banner } from "./Brand";
 
 interface Props {
   player: Player | null;
@@ -42,7 +43,7 @@ export function StageCard({
   className,
 }: Props) {
   return (
-    <section className={cn("panel sweep relative overflow-hidden", big ? "flex flex-col justify-center p-4 sm:p-6 lg:p-8" : "p-4 sm:p-6", className)}>
+    <section className={cn("panel sweep relative flex flex-col overflow-hidden", big ? "flex flex-col justify-center p-4 sm:p-6 lg:p-8" : "p-4 sm:p-6", className)}>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <Gavel className="text-gold-accent" size={big ? 26 : 18} />
@@ -53,6 +54,7 @@ export function StageCard({
         <RoundBadge round={round} className={big ? "text-sm" : undefined} />
       </div>
 
+      <div className="flex flex-1 flex-col justify-center">
       <AnimatePresence mode="wait">
         {player ? (
           <motion.div
@@ -150,7 +152,11 @@ export function StageCard({
               </>
             ) : (
               <>
-                <Anchor className="mb-3 text-cyan-accent/70" size={big ? 72 : 44} />
+                {big ? (
+                  <Banner className="mb-5 !h-[min(36vh,40vw)] !w-auto max-w-full object-contain" />
+                ) : (
+                  <Anchor className="mb-3 text-cyan-accent/70" size={44} />
+                )}
                 <p className={cn("display font-bold uppercase tracking-wider text-white", big ? "text-5xl" : "text-2xl")}>
                   {hasPlayers ? "Waiting for next draw…" : "Player pool not loaded yet"}
                 </p>
@@ -175,6 +181,7 @@ export function StageCard({
           </motion.div>
         )}
       </AnimatePresence>
+      </div>
     </section>
   );
 }

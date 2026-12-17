@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { ArrowLeft, Loader2, LogIn } from "lucide-react";
 import { Logo } from "@/components/public/Header";
+import { PoweredBy } from "@/components/public/Brand";
 
 export function LoginForm({ onSuccess }: { onSuccess: () => void }) {
   const [username, setUsername] = useState("");
@@ -76,6 +77,9 @@ export function LoginForm({ onSuccess }: { onSuccess: () => void }) {
         <Link href="/" className="flex min-h-11 items-center justify-center gap-1 text-xs text-steel-400 hover:text-white">
           <ArrowLeft size={12} /> Back to live board
         </Link>
+        <div className="flex justify-center border-t border-steel-600/30 pt-4">
+          <PoweredBy size={30} />
+        </div>
       </form>
     </div>
   );
