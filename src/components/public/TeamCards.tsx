@@ -44,26 +44,26 @@ export function TeamCard({
 
         <div className="mt-4 grid grid-cols-2 gap-2">
           <div>
-            <div className="text-[10px] uppercase tracking-widest text-steel-400">Remaining</div>
+            <div className="text-[11px] uppercase tracking-widest text-steel-400">Remaining</div>
             <div className="display num text-2xl font-extrabold" style={{ color: team.color }}>
               {pts(team.budget_remaining)}
             </div>
           </div>
           <div className="text-right">
-            <div className="text-[10px] uppercase tracking-widest text-steel-400">Spent</div>
+            <div className="text-[11px] uppercase tracking-widest text-steel-400">Spent</div>
             <div className="display num text-2xl font-extrabold text-white">{pts(team.budget_spent)}</div>
           </div>
         </div>
         <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-navy-950" title={`${pct.toFixed(1)}% of purse spent`}>
           <div className="h-full rounded-full transition-all duration-700" style={{ width: `${pct}%`, background: team.color }} />
         </div>
-        <div className="mt-1 flex justify-between text-[10px] text-steel-400">
+        <div className="mt-1 flex justify-between text-[11px] text-steel-400">
           <span className="num">{pct.toFixed(1)}% spent</span>
           <span className="num">Purse {pts(team.purse)}</span>
         </div>
         {limit && (
           <div className="mt-3 flex items-center justify-between rounded-lg border border-steel-600/40 bg-navy-950/50 px-3 py-1.5">
-            <span className="text-[10px] uppercase tracking-widest text-steel-400">Max bid now</span>
+            <span className="text-[11px] uppercase tracking-widest text-steel-400">Max bid now</span>
             {limit.canBid ? (
               <span className="display num text-xl font-extrabold text-white">{pts(limit.maxBid)}</span>
             ) : (
@@ -75,7 +75,7 @@ export function TeamCard({
 
       <button
         onClick={() => setOpen((o) => !o)}
-        className="flex w-full items-center justify-between border-t border-steel-600/30 px-4 py-2 text-xs font-semibold uppercase tracking-widest text-steel-300 hover:bg-navy-800/60"
+        className="flex min-h-11 w-full items-center justify-between border-t border-steel-600/30 px-4 py-2.5 text-xs font-semibold uppercase tracking-widest text-steel-300 hover:bg-navy-800/60"
         aria-expanded={open}
       >
         Squad list

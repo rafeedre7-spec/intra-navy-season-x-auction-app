@@ -58,8 +58,8 @@ export function AuctionControl({ data, stats, notify }: Props) {
   const lastResult = logs.find((l) => (l.type === "SOLD" || l.type === "UNSOLD") && !l.undone);
 
   return (
-    <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
-      <div className="space-y-4">
+    <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
+      <div className="min-w-0 space-y-4">
         {/* Status strip */}
         <div className="panel flex flex-wrap items-center gap-3 p-3">
           <RoundBadge round={stats.round} />
@@ -123,7 +123,7 @@ export function AuctionControl({ data, stats, notify }: Props) {
       </div>
 
       {/* Side column */}
-      <aside className="space-y-4">
+      <aside className="min-w-0 space-y-4">
         <div className="panel p-4">
           <h3 className="panel-title mb-2">Undo last result</h3>
           {lastResult ? (
@@ -188,7 +188,7 @@ function Stat({ label, value, cls }: { label: string; value: number; cls: string
   return (
     <div className="flex items-baseline gap-1.5 rounded-md bg-navy-950/50 px-2.5 py-1">
       <span className={cn("display num text-xl font-bold", cls)}>{value}</span>
-      <span className="text-[10px] uppercase tracking-widest text-steel-400">{label}</span>
+      <span className="text-[11px] uppercase tracking-widest text-steel-400">{label}</span>
     </div>
   );
 }
@@ -270,7 +270,9 @@ function OnStage({
               <span className="chip border-cyan-accent/60 bg-cyan-accent/15 text-cyan-200">On stage</span>
               {player.round_drawn && <RoundBadge round={player.round_drawn} />}
             </div>
-            <h2 className="display mt-1 truncate text-4xl font-extrabold uppercase text-white">{player.name}</h2>
+            <h2 className="display mt-1 break-words text-3xl font-extrabold uppercase leading-tight text-white sm:text-4xl">
+              {player.name}
+            </h2>
             <p className="text-sm text-steel-300">
               {player.position} · {player.preferred_foot || "—"} foot · Age {player.age ?? "—"} · Category {player.category}
             </p>
@@ -284,7 +286,7 @@ function OnStage({
       {/* Bid ladder */}
       <div className="panel p-4">
         <h3 className="panel-title mb-3">Final hammer price</h3>
-        <div className="flex items-stretch gap-2">
+        <div className="flex items-stretch gap-2 [&>.btn]:px-3 sm:[&>.btn]:px-4">
           <button
             className="btn px-4 text-base"
             onClick={() => setBid((b) => prevBid(b, floor, ladder))}
@@ -294,7 +296,7 @@ function OnStage({
             <ChevronDown size={20} /> Prev
           </button>
           <div className="flex flex-1 flex-col items-center justify-center rounded-xl border border-gold-accent/60 bg-gold-accent/10 py-2">
-            <span className="display num text-5xl font-extrabold text-gold-accent">{pts(bid)}</span>
+            <span className="display num text-4xl font-extrabold text-gold-accent sm:text-5xl">{pts(bid)}</span>
             {offLadder && (
               <span className="flex items-center gap-1 text-xs text-amber-200">
                 <AlertTriangle size={12} /> Off-ladder price

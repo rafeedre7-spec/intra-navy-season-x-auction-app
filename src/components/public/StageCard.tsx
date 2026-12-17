@@ -23,8 +23,8 @@ interface Props {
 function Field({ label, value, big }: { label: string; value: string; big?: boolean }) {
   return (
     <div className="rounded-lg border border-steel-600/40 bg-navy-950/60 px-3 py-2">
-      <div className={cn("uppercase tracking-[0.14em] text-steel-400", big ? "text-xs" : "text-[10px]")}>{label}</div>
-      <div className={cn("display truncate font-bold text-white", big ? "text-3xl" : "text-lg")}>{value || "—"}</div>
+      <div className={cn("uppercase tracking-[0.14em] text-steel-400", big ? "text-[11px] lg:text-xs" : "text-[11px]")}>{label}</div>
+      <div className={cn("display truncate font-bold text-white", big ? "text-xl lg:text-3xl" : "text-lg")}>{value || "—"}</div>
     </div>
   );
 }
@@ -42,7 +42,7 @@ export function StageCard({
   className,
 }: Props) {
   return (
-    <section className={cn("panel sweep relative overflow-hidden", big ? "flex flex-col justify-center p-8" : "p-4 sm:p-6", className)}>
+    <section className={cn("panel sweep relative overflow-hidden", big ? "flex flex-col justify-center p-4 sm:p-6 lg:p-8" : "p-4 sm:p-6", className)}>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <Gavel className="text-gold-accent" size={big ? 26 : 18} />
@@ -62,7 +62,7 @@ export function StageCard({
             exit={{ opacity: 0, y: -20, scale: 0.98 }}
             transition={{ type: "spring", stiffness: 140, damping: 18 }}
             style={{ transformPerspective: 900 }}
-            className={cn("grid items-center gap-5", big ? "grid-cols-[auto_1fr] gap-10" : "sm:grid-cols-[auto_1fr]")}
+            className={cn("grid items-center gap-5", big ? "grid-cols-1 md:grid-cols-[auto_1fr] lg:gap-10" : "sm:grid-cols-[auto_1fr]")}
           >
             <motion.div
               initial={{ scale: 0.6, opacity: 0 }}
@@ -76,7 +76,10 @@ export function StageCard({
                 photoUrl={player.photo_url}
                 size={big ? 340 : 168}
                 rounded="lg"
-                className="relative border border-cyan-accent/50"
+                className={cn(
+                  "relative border border-cyan-accent/50",
+                  big ? "!h-[min(340px,60vw,38vh)] !w-[min(340px,60vw,38vh)]" : "!h-[min(168px,45vw)] !w-[min(168px,45vw)]",
+                )}
               />
             </motion.div>
 
@@ -86,8 +89,8 @@ export function StageCard({
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ delay: 0.25 }}
                 className={cn(
-                  "display truncate font-extrabold uppercase leading-none text-white",
-                  big ? "text-7xl" : "text-4xl sm:text-5xl",
+                  "display break-words font-extrabold uppercase leading-[0.95] text-white",
+                  big ? "text-4xl sm:text-5xl lg:text-7xl" : "text-3xl sm:text-5xl",
                 )}
               >
                 {player.name}
@@ -97,31 +100,31 @@ export function StageCard({
                 <span className={cn("chip", big && "text-sm")}>{player.position || "—"}</span>
               </div>
 
-              <div className={cn("mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4", big && "mt-6 gap-4")}>
+              <div className={cn("mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4", big && "lg:mt-6 lg:gap-4")}>
                 <Field label="Position" value={player.position} big={big} />
                 <Field label="Foot" value={player.preferred_foot} big={big} />
                 <Field label="Age" value={player.age ? String(player.age) : ""} big={big} />
                 <Field label="Category" value={player.category} big={big} />
               </div>
 
-              <div className={cn("mt-4 grid grid-cols-2 gap-3", big && "mt-6 gap-5")}>
+              <div className={cn("mt-4 grid grid-cols-2 gap-2 sm:gap-3", big && "lg:mt-6 lg:gap-5")}>
                 <div className="rounded-xl border border-steel-500/50 bg-navy-950/70 px-4 py-3">
-                  <div className={cn("uppercase tracking-[0.14em] text-steel-400", big ? "text-sm" : "text-[10px]")}>
+                  <div className={cn("uppercase tracking-[0.14em] text-steel-400", big ? "text-sm" : "text-[11px]")}>
                     Base Price
                   </div>
-                  <div className={cn("display num font-bold text-white", big ? "text-5xl" : "text-3xl")}>
+                  <div className={cn("display num font-bold text-white", big ? "text-3xl lg:text-5xl" : "text-2xl sm:text-3xl")}>
                     {pts(player.base_price)}
                   </div>
                 </div>
                 <div className="rounded-xl border border-gold-accent/60 bg-gold-accent/10 px-4 py-3">
-                  <div className={cn("uppercase tracking-[0.14em] text-amber-200/80", big ? "text-sm" : "text-[10px]")}>
+                  <div className={cn("uppercase tracking-[0.14em] text-amber-200/80", big ? "text-sm" : "text-[11px]")}>
                     Current Bid
                   </div>
                   <motion.div
                     key={currentBid ?? 0}
                     initial={{ scale: 1.15, color: "#fff7d6" }}
                     animate={{ scale: 1, color: "#fbbf24" }}
-                    className={cn("display num origin-left font-extrabold", big ? "text-6xl" : "text-3xl")}
+                    className={cn("display num origin-left font-extrabold", big ? "text-4xl lg:text-6xl" : "text-2xl sm:text-3xl")}
                   >
                     {pts(currentBid ?? player.base_price)}
                   </motion.div>

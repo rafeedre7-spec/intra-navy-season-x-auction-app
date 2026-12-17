@@ -12,8 +12,8 @@ export function Logo({ compact }: { compact?: boolean }) {
         <circle cx="32" cy="16" r="3.5" fill="none" stroke="#fbbf24" strokeWidth="2.5" />
       </svg>
       <div className="leading-none">
-        <div className="display text-[10px] font-semibold uppercase tracking-[0.32em] text-cyan-accent">Live Player Auction</div>
-        <div className={`display font-extrabold uppercase tracking-wide text-white ${compact ? "text-xl" : "text-2xl sm:text-3xl"}`}>
+        <div className="display text-[11px] font-semibold uppercase tracking-[0.32em] text-cyan-accent">Live Player Auction</div>
+        <div className={`display whitespace-nowrap font-extrabold uppercase tracking-wide text-white ${compact ? "text-xl" : "text-xl min-[400px]:text-2xl sm:text-3xl"}`}>
           Intra Navy <span className="text-gold-accent">Season X</span>
         </div>
       </div>
@@ -24,8 +24,8 @@ export function Logo({ compact }: { compact?: boolean }) {
 export function Header({ status }: { status: ConnectionStatus }) {
   return (
     <header className="sticky top-0 z-30 border-b border-steel-600/30 bg-abyss/80 backdrop-blur-md">
-      <div className="mx-auto flex max-w-[1600px] items-center justify-between gap-3 px-3 py-3 sm:px-6">
-        <Link href="/" aria-label="Home">
+      <div className="mx-auto flex max-w-[1600px] items-center justify-between gap-2 px-3 py-3 sm:gap-3 sm:px-6">
+        <Link href="/" aria-label="Home" className="min-w-0">
           <Logo />
         </Link>
         <div className="flex items-center gap-2">

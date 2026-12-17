@@ -17,11 +17,11 @@ import { SettingsPanel } from "./SettingsPanel";
 import { Toasts, useToasts } from "./Toasts";
 
 const TABS = [
-  { id: "control", label: "Auction Control", icon: Gavel },
-  { id: "players", label: "Players", icon: Users },
-  { id: "import", label: "Excel Import", icon: FileSpreadsheet },
-  { id: "sales", label: "Sales & Undo", icon: Undo2 },
-  { id: "settings", label: "Export & Reset", icon: Settings },
+  { id: "control", label: "Auction Control", short: "Auction", icon: Gavel },
+  { id: "players", label: "Players", short: "Players", icon: Users },
+  { id: "import", label: "Excel Import", short: "Import", icon: FileSpreadsheet },
+  { id: "sales", label: "Sales & Undo", short: "Sales", icon: Undo2 },
+  { id: "settings", label: "Export & Reset", short: "Export", icon: Settings },
 ] as const;
 
 type TabId = (typeof TABS)[number]["id"];
@@ -38,7 +38,7 @@ export function AdminPanel({ onLogout }: { onLogout: () => void }) {
   }
 
   return (
-    <div className="min-h-screen pb-20">
+    <div className="min-h-screen pb-28 sm:pb-20">
       <header className="sticky top-0 z-30 border-b border-steel-600/30 bg-abyss/85 backdrop-blur-md">
         <div className="mx-auto flex max-w-[1400px] flex-wrap items-center justify-between gap-2 px-3 py-2.5 sm:px-6">
           <div className="flex items-center gap-3">
@@ -58,7 +58,7 @@ export function AdminPanel({ onLogout }: { onLogout: () => void }) {
             </button>
           </div>
         </div>
-        <nav className="scroll-thin mx-auto flex max-w-[1400px] gap-1 overflow-x-auto px-3 pb-2 sm:px-6">
+        <nav className="scroll-thin mx-auto hidden max-w-[1400px] gap-1 overflow-x-auto px-3 pb-2 sm:flex sm:px-6">
           {TABS.map((t) => (
             <button
               key={t.id}
@@ -83,6 +83,29 @@ export function AdminPanel({ onLogout }: { onLogout: () => void }) {
         {tab === "sales" && <SalesManager data={data} stats={stats} notify={notify} />}
         {tab === "settings" && <SettingsPanel data={data} stats={stats} notify={notify} />}
       </main>
+      {/* Phone: thumb-reachable bottom tab bar */}
+      <nav
+        className="pb-safe fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-steel-600/40 bg-abyss/95 backdrop-blur-md sm:hidden"
+        aria-label="Admin sections"
+      >
+        {TABS.map((t) => (
+          <button
+            key={t.id}
+            onClick={() => {
+              setTab(t.id);
+              window.scrollTo({ top: 0 });
+            }}
+            className={cn(
+              "flex min-h-14 flex-col items-center justify-center gap-0.5 text-[11px] font-semibold",
+              tab === t.id ? "text-cyan-accent" : "text-steel-400",
+            )}
+            aria-current={tab === t.id ? "page" : undefined}
+          >
+            <t.icon size={20} />
+            {t.short}
+          </button>
+        ))}
+      </nav>
       <Toasts toasts={toasts} />
     </div>
   );

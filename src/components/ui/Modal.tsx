@@ -36,7 +36,7 @@ export function Modal({ open, onClose, title, children, footer, wide }: Props) {
             role="dialog"
             aria-modal="true"
             className={cn(
-              "panel flex max-h-[92vh] w-full flex-col rounded-b-none sm:rounded-b-[0.9rem]",
+              "panel pb-safe flex max-h-[90dvh] w-full flex-col rounded-b-none bg-navy-900 sm:rounded-b-[0.9rem]",
               wide ? "sm:max-w-3xl" : "sm:max-w-lg",
             )}
             initial={{ y: 24, opacity: 0 }}
@@ -44,14 +44,18 @@ export function Modal({ open, onClose, title, children, footer, wide }: Props) {
             exit={{ y: 24, opacity: 0 }}
             transition={{ duration: 0.18 }}
           >
-            <div className="flex items-center justify-between border-b border-steel-600/40 px-5 py-3">
-              <h2 className="display text-lg font-bold uppercase tracking-wide text-white">{title}</h2>
+            <div className="flex items-center justify-between gap-2 border-b border-steel-600/40 px-4 py-3 sm:px-5">
+              <h2 className="display min-w-0 truncate text-lg font-bold uppercase tracking-wide text-white">{title}</h2>
               <button className="btn btn-ghost px-2" onClick={onClose} aria-label="Close">
                 <X size={18} />
               </button>
             </div>
-            <div className="scroll-thin overflow-y-auto px-5 py-4">{children}</div>
-            {footer && <div className="flex flex-wrap justify-end gap-2 border-t border-steel-600/40 px-5 py-3">{footer}</div>}
+            <div className="scroll-thin min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-4 sm:px-5">{children}</div>
+            {footer && (
+              <div className="flex shrink-0 flex-wrap justify-end gap-2 border-t border-steel-600/40 px-4 py-3 sm:px-5 [&>.btn]:flex-1 sm:[&>.btn]:flex-none">
+                {footer}
+              </div>
+            )}
           </motion.div>
         </motion.div>
       )}

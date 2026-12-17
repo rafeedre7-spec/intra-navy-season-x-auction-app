@@ -73,7 +73,7 @@ export function LoginForm({ onSuccess }: { onSuccess: () => void }) {
         <button className="btn btn-primary w-full" disabled={busy}>
           {busy ? <Loader2 className="animate-spin" size={16} /> : <LogIn size={16} />} Log in
         </button>
-        <Link href="/" className="flex items-center justify-center gap-1 text-xs text-steel-400 hover:text-white">
+        <Link href="/" className="flex min-h-11 items-center justify-center gap-1 text-xs text-steel-400 hover:text-white">
           <ArrowLeft size={12} /> Back to live board
         </Link>
       </form>

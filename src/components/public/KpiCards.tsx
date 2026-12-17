@@ -30,7 +30,7 @@ function TeamList({ teams, tieLabel }: { teams: Team[]; tieLabel: string }) {
   }
   return (
     <div className="flex flex-col gap-1">
-      {teams.length > 1 && <span className="text-[10px] font-bold uppercase tracking-widest text-amber-300">Tie</span>}
+      {teams.length > 1 && <span className="text-[11px] font-bold uppercase tracking-widest text-amber-300">Tie</span>}
       {teams.map((t) => (
         <div key={t.id} className="flex min-w-0 items-center gap-2">
           <TeamBadge team={t} size={22} />
@@ -94,7 +94,7 @@ export function KpiCards({ stats, totalPlayers, big }: { stats: AuctionStats; to
           ].map((x) => (
             <div key={x.label} className="rounded-lg border border-steel-600/40 bg-navy-950/50 py-2">
               <div className={cn("display num font-extrabold", big ? "text-4xl" : "text-2xl", x.cls)}>{x.value}</div>
-              <div className="text-[10px] uppercase tracking-widest text-steel-400">{x.label}</div>
+              <div className="text-[11px] uppercase tracking-widest text-steel-400">{x.label}</div>
             </div>
           ))}
         </div>

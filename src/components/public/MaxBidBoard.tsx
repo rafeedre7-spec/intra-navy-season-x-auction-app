@@ -46,7 +46,7 @@ export function MaxBidBoard({ teams, stats }: { teams: Team[]; stats: AuctionSta
                 <span className="display min-w-0 flex-1 truncate text-lg font-bold uppercase text-white">{t.name}</span>
               </div>
 
-              <div className="mt-2 text-[10px] uppercase tracking-widest text-steel-400">Max bid</div>
+              <div className="mt-2 text-[11px] uppercase tracking-widest text-steel-400">Max bid</div>
               {l.canBid ? (
                 <div className="display num text-3xl font-extrabold leading-none" style={{ color: t.color }}>
                   {pts(l.maxBid)}

@@ -191,7 +191,7 @@ export function PlayersDirectory({
                     <div className="display num text-base font-bold text-white">
                       {p.status === "sold" ? pts(p.sold_price) : pts(p.base_price)}
                     </div>
-                    <div className="text-[10px] uppercase tracking-wider text-steel-400">{p.status === "sold" ? "Sold" : "Base"}</div>
+                    <div className="text-[11px] uppercase tracking-wider text-steel-400">{p.status === "sold" ? "Sold" : "Base"}</div>
                     {renderActions && <div className="mt-1">{renderActions(p)}</div>}
                   </div>
                 </li>

@@ -33,8 +33,8 @@ export function StageView() {
   const squadCount = (teamId: string) => players.filter((p) => p.status === "sold" && p.team_id === teamId).length;
 
   return (
-    <div className="flex min-h-screen flex-col gap-4 p-4 lg:h-screen lg:p-6">
-      <div className="flex items-center justify-between">
+    <div className="flex min-h-screen flex-col gap-4 p-3 sm:p-4 lg:h-screen lg:p-6">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <Logo />
         <div className="flex items-center gap-2">
           <LiveIndicator status={status} />
@@ -69,7 +69,7 @@ export function StageView() {
       <KpiCards stats={stats} totalPlayers={players.length} big />
 
       {/* Live teams bar */}
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-5">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
         {teams.map((t) => {
           const pct = t.purse > 0 ? (t.budget_spent / t.purse) * 100 : 0;
           const limit = stats.limits.get(t.id);
@@ -89,9 +89,9 @@ export function StageView() {
                   </div>
                 </div>
               </div>
-              <div className="mt-2 flex items-end justify-between">
+              <div className="mt-2 flex flex-wrap items-end justify-between gap-x-3 gap-y-1">
                 <div>
-                  <div className="text-[10px] uppercase tracking-widest text-steel-400">Max bid</div>
+                  <div className="text-[11px] uppercase tracking-widest text-steel-400">Max bid</div>
                   {limit?.canBid ? (
                     <div className="display num text-3xl font-extrabold leading-none" style={{ color: t.color }}>
                       {pts(limit.maxBid)}
